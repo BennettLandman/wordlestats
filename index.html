@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="An interactive field guide to the information and economics of five-letter guesses.">
+  <title>Split Theory • A five-letter field guide</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="#top"><img src="icon.svg" alt="" width="30" height="30"> Split Theory</a>
+    <nav aria-label="Main navigation"><a href="#lab">The lab</a><a href="#strategies">Strategies</a><a href="#math">The math</a><a href="#about">About me</a></nav>
+    <button id="theme" class="theme-button" aria-label="Switch between light and dark themes" title="Switch theme">◐</button>
+  </header>
+  <main id="top">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="signal-dot"></span> A FIVE-LETTER FIELD GUIDE</p>
+        <h1 id="hero-title">Every guess<br>splits the <em>field.</em></h1>
+        <p>How much can you learn from one Wordle guess? Follow the dots, compare opening words, and see when it pays to go for an early solve.</p>
+        <div class="hero-links"><a class="primary" href="#lab">Open the lab</a><a class="quiet-link" href="#math">Read the math</a></div>
+      </div>
+      <figure class="hero-figure" aria-label="Illustration of one set splitting into several smaller groups">
+        <svg id="hero-art" viewBox="0 0 640 335" role="img" aria-label="Dots flow from one field into separate groups with smooth paths"></svg>
+        <figcaption><span><i></i> ONE WORD PER DOT</span><span>ONE GUESS, MANY OUTCOMES</span></figcaption>
+      </figure>
+    </section>
+
+    <section id="lab" class="lab wrap" aria-labelledby="lab-title">
+      <div class="section-head">
+        <div><p class="eyebrow">INTERACTIVE LAB</p><h2 id="lab-title">See the split</h2></div>
+        <label class="control-label" for="universe">Starting pool <select id="universe"><option value="full">Accepted guesses · 14,855</option><option value="classic">Original answers · 2,315</option></select></label>
+      </div>
+      <div class="lab-grid">
+        <article class="panel field-panel">
+          <div class="field-head">
+            <form id="draft-form" class="guess-form">
+              <label class="control-label" for="guess">Word to inspect</label>
+              <div class="guess-entry"><input id="guess" maxlength="5" value="SLATE" autocomplete="off" spellcheck="false" autocapitalize="characters" pattern="[A-Za-z]{5}" required><button class="outline" type="submit">Preview</button></div>
+            </form>
+            <div class="field-stats" aria-live="polite"><div><strong id="remaining">14,855</strong><span id="remaining-label">Possible words</span></div><div><strong id="bits">…</strong><span>Bits gained</span></div><div><strong id="group-count">…</strong><span>Clue groups</span></div></div>
+          </div>
+          <div class="clue-area">
+            <div><h3>Record your clue</h3><p>Tap each letter to cycle through clear, yellow, and green. Clear can also mean there are no copies left to match.</p></div>
+            <div class="clue-actions"><div id="clue" class="clue" aria-label="Clue for the inspected word"></div><button id="apply" class="primary" type="button">Apply clue</button></div>
+            <p id="lab-status" class="status" aria-live="polite"></p>
+          </div>
+          <div id="plot" class="plot">
+            <canvas id="dots" aria-label="Word dot map. The clue groups and candidate list below provide the same data as text."></canvas>
+            <output id="dot-tip" class="dot-tip" hidden></output>
+          </div>
+          <div class="plot-footer"><p id="plot-summary">Each dot is a possible answer. Hover or tap a dot to name it.</p><button class="text-button" id="show-groups" type="button" aria-expanded="false" aria-controls="group-detail">Explore groups</button></div>
+          <div id="group-detail" class="group-detail" hidden><div id="group-list" aria-label="Clue groups"></div><label class="control-label" for="candidate-list">Words in selected group</label><select id="candidate-list" aria-label="Words in selected clue group"></select><button id="use-group" class="outline" type="button">Copy group to clue</button></div>
+          <div class="trail"><div id="trail" aria-label="Clue history"></div><div class="trail-actions"><button class="text-button" id="undo" type="button" disabled>Undo</button><button class="text-button" id="reset" type="button">Reset</button><button class="text-button" id="example" type="button">Load example</button></div></div>
+        </article>
+
+        <aside class="panel ranking-panel" aria-labelledby="rank-title">
+          <div class="ranking-head"><p class="eyebrow">NEXT GUESS</p><h3 id="rank-title">Word rankings</h3><p id="rank-context">Rank every legal guess by what its clues tell you.</p></div>
+          <div class="segmented" aria-label="Ranking goal"><button type="button" data-goal="bits" aria-pressed="true">Information</button><button type="button" data-goal="utility" aria-pressed="false">Utility</button></div>
+          <div class="segmented rule-toggle" aria-label="Guess rules"><button type="button" data-rule="regular" aria-pressed="true">Regular</button><button type="button" data-rule="hard" aria-pressed="false" title="Only remaining possible answers can be played in this lab">Hard · answers only</button></div>
+          <div id="rank-progress" class="status" role="status"></div>
+          <div class="rank-labels" aria-hidden="true"><span>GUESS</span><span id="metric-label">BITS</span></div>
+          <ol id="ranks" class="ranks"></ol>
+          <div class="rank-tools"><label class="sr-only" for="search">Find a ranked word</label><input id="search" placeholder="Find a ranked word" maxlength="5" autocomplete="off"><button class="outline" id="more" type="button">Show 20 more</button><button class="text-button" id="export" type="button">Download CSV</button></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="strategies" class="wrap below" aria-labelledby="strategy-title">
+      <div class="section-head"><div><p class="eyebrow">STRATEGY BENCH</p><h2 id="strategy-title">What is an early solve worth?</h2></div></div>
+      <div class="strategy-grid">
+        <article class="panel utility-panel"><h3>Set your points</h3><p>Give an early solve a bigger reward, or give every solve by your deadline the same reward.</p>
+          <div class="preset-set" aria-label="Points presets"><button type="button" class="outline" data-preset="early">Early solves</button><button type="button" class="outline" data-preset="safe" aria-pressed="true">By six</button><button type="button" class="outline" data-preset="two">By two</button><button type="button" class="outline" data-preset="four">By four</button></div>
+          <div id="utilities" class="utilities"></div><p class="subtle" id="utility-caption">A first-guess solve earns the highest entered score. A miss earns 0.</p>
+          <button type="button" id="compare" class="primary">Compare strategies</button><p id="utility-status" class="status" role="status"></p>
+        </article>
+        <article class="panel outcome-panel"><h3>When does each strategy finish?</h3><p>Each stripe adds up to 100% of the words still in play.</p><div id="comparison" aria-live="polite"><p class="empty">Compare strategies to see the share solved on each turn.</p></div></article>
+      </div>
+      <article class="panel openers"><div class="openers-copy"><h3>Test an opening plan</h3><p>Try up to four words, followed by guesses that use the clues. Compare your plan with the strongest plans the search finds.</p><p id="plan-rules" class="subtle">Regular mode tries the written words in order until solved.</p></div>
+        <div class="openers-controls"><form id="prefix-form"><label for="prefix" class="control-label">Your opening words</label><div class="guess-entry"><input id="prefix" placeholder="SLATE, CRONY" autocomplete="off" spellcheck="false" required><button type="submit" class="outline">Test my words</button></div></form><div class="plan-search"><label class="control-label" for="plan-turns">Opening guesses <select id="plan-turns"><option value="1">Up to 1</option><option value="2">Up to 2</option><option value="3">Up to 3</option><option selected value="4">Up to 4</option></select></label><button type="button" class="primary" id="find-plans">Find opening plans</button></div></div>
+        <p id="plan-status" class="status" role="status"></p><div id="plan-result" aria-live="polite"></div>
+      </article>
+    </section>
+
+    <section id="math" class="wrap below math" aria-labelledby="math-title">
+      <div class="section-head"><div><p class="eyebrow">THE MATH</p><h2 id="math-title">What a clue tells you</h2></div></div>
+      <div class="lesson-grid">
+        <article class="panel lesson"><h3>One guess, many groups</h3><p>Imagine trying a guess against every answer still in play. Put answers with the same clue in one group. This is what we call a <strong>split</strong>, or a <strong>shatter</strong>. When the real clue arrives, only its group survives.</p><p>Five letters with three possible marks give us 3<sup>5</sup> = 243 codes. Some codes are impossible. For example, four greens leave no place for a yellow. For repeats, match greens first, then match yellows from left to right using only unused copies.</p><aside class="lesson-example"><strong>Guess EERIE against SERVE</strong><div id="repeat-demo"></div><p>The second and last E get the two exact matches. The first E stays clear.</p></aside></article>
+        <article class="panel lesson"><h3>How many bits did you gain?</h3><p>Let <em>N</em> be the number of possible words before the guess. A clue that leaves <em>n</em> words has chance <em>n</em> / <em>N</em> when all words are equally likely. Each halving of the field gives one bit.</p><div class="equation" aria-label="Information from a clue equals log base two of the starting count divided by the group size"><span>log₂(<i>N</i> / <i>n</i>)</span><small>bits gained for this clue</small></div><p>Dropping from 64 words to 8 is three halvings, so that clue gives 3 bits.</p><div class="equation" aria-label="Mutual information is the sum over clue groups of group probability times bits gained"><span><b>I</b> = Σ <i>p</i> · log₂(1 / <i>p</i>)</span><small>Σ means add one term for every clue group</small></div><p>Multiply each clue’s bits by its chance <em>p</em>, then add them up. That average is the <strong>mutual information</strong> between the answer and the clue for your guess. The answer and the guess determine the clue exactly, so the average is also the clue’s entropy. Eight equal groups give 3 bits. One group gives 0.</p></article>
+        <article class="panel lesson"><h3>Points change the goal</h3><p>A great split might use a word that can’t be the answer on this turn. Points let you decide when that trade is worth it. If you only value a solve by two, each clue group gives you just one shot on your last turn. An early-solve reward can also favor a word that could win right now.</p><div class="equation" aria-label="Expected points equals the sum of the chance of solving on each turn times that turn's points"><span><b>E</b> = Σ <i>q</i><sub>t</sub> · <i>U</i><sub>t</sub></span><small>chance of solving on turn <i>t</i> × points for that turn</small></div><p>If 30% of words finish on turn two for 100 points and 50% on turn three for 40, the average from those turns is 50 points. A word can earn fewer bits and still come out ahead.</p></article>
+      </div>
+      <article class="panel opening-notes"><div><h3>The opening five</h3><p id="opening-context">Ranked by average bits for the accepted-guess pool, with every word equally likely.</p></div><ol id="opening-five"></ol></article>
+      <details class="method"><summary>Data and search limits</summary><p>The default uses a public snapshot of all 14,855 accepted guesses as equally likely answers. That’s a broad model. The historical switch uses the original 2,315 answers while allowing all 14,855 guesses in Regular. In this lab, Hard means each guess must still be a possible answer under every clue, a stricter rule than the game’s Hard Mode.</p><p>Information scores are exact for every legal guess. Utility outcomes count the words finishing on each turn under the tested follow-up choices. The browser tests a shortlist on large searches and checks all legal next guesses when only one or two turns can still earn points. Searches for opening plans use a shortlist and keep up to eight promising Regular sequences per step. In Hard, later words in the search adapt to each clue. Information searches reward the total split over the plan, while utility searches reward the eventual solve points. These searches report the best plans they found.</p><p>Source lists and notices are in the project. <a href="https://github.com/tabatkins/wordle-list" rel="noopener">Accepted-guess snapshot</a> · <a href="https://github.com/Atagoxx/wordle-beyond-the-list/tree/main/data" rel="noopener">Original answer list</a> · <a href="https://wordletools.azurewebsites.net/CheckWordListsForChanges" rel="noopener">Dictionary change checks</a></p></details>
+    </section>
+    <section id="about" class="wrap below" aria-labelledby="about-title">
+      <article class="panel about-panel"><div><p class="eyebrow">ABOUT ME</p><h2 id="about-title">Bennett Landman</h2></div><div><p>I’m the Stevenson Chair of Engineering and a University Distinguished Professor at Vanderbilt, where I direct VALIANT. My research uses computers to make sense of medical images and learn how anatomy varies from person to person.</p><a href="https://my.vanderbilt.edu/masi/people/bennett-landman-ph-d/">Vanderbilt profile and photos</a></div></article>
+    </section>
+  </main>
+  <footer class="wrap footer"><p><strong>Split Theory</strong> <span>An independent guide to the math of Wordle.</span></p><p>Wordle is a game of The New York Times.</p></footer>
+</body>
+</html>
